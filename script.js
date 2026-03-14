@@ -1,91 +1,84 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Header Scroll Effect
-    const header = document.querySelector('header');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            header.style.padding = '8px 0';
-            header.style.background = 'rgba(255, 255, 255, 0.98)';
-            header.style.boxShadow = 'var(--shadow-soft)';
+    // Mobile Navigation Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const nav = document.getElementById('nav');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+        nav.classList.toggle('active');
+        const icon = mobileMenuBtn.querySelector('i');
+        if (nav.classList.contains('active')) {
+            icon.classList.remove('fa-bars');
+            icon.classList.add('fa-xmark');
         } else {
-            header.style.padding = '16px 0';
-            header.style.background = 'rgba(255, 255, 255, 0.9)';
-            header.style.boxShadow = 'none';
+            icon.classList.remove('fa-xmark');
+            icon.classList.add('fa-bars');
         }
     });
 
-    // Smooth Scroll for Navigation
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            const targetElement = document.querySelector(targetId);
-            
-            if (targetElement) {
-                const headerOffset = 90;
-                const elementPosition = targetElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+    // Close mobile nav when clicking a link
+    const navLinks = document.querySelectorAll('.nav-link, .nav-btn');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            nav.classList.remove('active');
+            mobileMenuBtn.querySelector('i').classList.remove('fa-xmark');
+            mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+        });
+    });
 
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
+    // Header scroll effect
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+
+    // Active state highlighting for navigation
+    const sections = document.querySelectorAll('section');
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            if (pageYOffset >= (sectionTop - 200)) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${current}`) {
+                link.classList.add('active');
             }
         });
     });
 
-    // Form Handling with Template Style
-    const bookingForm = document.getElementById('booking-form');
-    const successMsg = document.getElementById('form-success');
+    // Set Copyright Year
+    document.getElementById('year').textContent = new Date().getFullYear();
 
-    if (bookingForm) {
-        bookingForm.addEventListener('submit', (e) => {
+    // Form Submission Handling
+    const orderForm = document.getElementById('orderForm');
+    const formSuccess = document.getElementById('formSuccess');
+
+    if (orderForm) {
+        orderForm.addEventListener('submit', (e) => {
             e.preventDefault();
             
-            // Animation for submission
-            const submitBtn = bookingForm.querySelector('.btn');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-            submitBtn.disabled = true;
-
+            // In a real application, you would send the form data to a server here.
+            // For this UI demo, we'll just show the success message.
+            
+            // Show success message
+            formSuccess.classList.remove('hidden');
+            
+            // Re-hide success message after 5 seconds
             setTimeout(() => {
-                bookingForm.style.transition = 'all 0.5s ease';
-                bookingForm.style.opacity = '0';
-                bookingForm.style.transform = 'translateY(-20px)';
-                
-                setTimeout(() => {
-                    bookingForm.style.display = 'none';
-                    successMsg.style.display = 'block';
-                    successMsg.style.opacity = '0';
-                    successMsg.style.transition = 'opacity 0.5s ease';
-                    
-                    setTimeout(() => {
-                        successMsg.style.opacity = '1';
-                    }, 50);
-                }, 500);
-            }, 1200);
+                formSuccess.classList.add('hidden');
+            }, 5000);
+            
+            // Reset form fields
+            orderForm.reset();
         });
     }
-
-    // Scroll Reveal for Service Cards
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-
-    document.querySelectorAll('.service-card, .service-card-alt').forEach(card => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(40px)';
-        card.style.transition = 'all 0.8s cubic-bezier(0.165, 0.84, 0.44, 1)';
-        revealObserver.observe(card);
-    });
 });
